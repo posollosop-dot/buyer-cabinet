@@ -15,6 +15,7 @@ interface Props {
   notice: string | null;
   onConfirm: () => void;
   onKeepWaiting: () => void;
+  onPay: () => void;
 }
 
 /** Первый экран: что происходит, что нужно от покупателя, что будет дальше. */
@@ -27,6 +28,7 @@ export function StatusHeader({
   notice,
   onConfirm,
   onKeepWaiting,
+  onPay,
 }: Props) {
   const { stage, invoice } = order;
   const needsAction = stage === 'approval' || stage === 'confirmed';
@@ -70,6 +72,10 @@ export function StatusHeader({
             {stage === 'confirmed' && invoice && (
               <div className="action__buttons">
                 <InvoiceDownload invoice={invoice} tone="primary" />
+                {/* Только для демо: в жизни об оплате сообщит банк. */}
+                <button type="button" className="button button--demo" disabled={busy} onClick={onPay}>
+                  Имитировать оплату
+                </button>
               </div>
             )}
             <p className="action__next">

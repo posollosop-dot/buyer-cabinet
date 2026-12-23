@@ -89,7 +89,6 @@ export function useOrder(source: Order) {
       const active = client.current!;
       const next = await active
         .load()
-        .catch(() => active.load())
         .catch(() => (cancelled ? null : continueInBrowser().load()));
       // Пока ждали ответ, пользователь мог что-то нажать: старый ответ не нужен.
       if (!cancelled && next) show(next);

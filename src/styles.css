@@ -145,6 +145,16 @@ select {
   background: #eaf1ef;
 }
 
+.button--demo {
+  border: 1px dashed #b4652e;
+  color: var(--orange-ink);
+  background: var(--orange-tint);
+}
+
+.button--demo:hover {
+  background: #fae3d1;
+}
+
 /* Демо-панель */
 
 .demo {
@@ -176,6 +186,13 @@ select {
 }
 
 .demo__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 20px;
+  font-size: 1rem;
   color: #fff;
   background: #0f5b55;
 }
@@ -183,12 +200,6 @@ select {
 .demo__action {
   color: #0f4b47;
   background: #fff;
-}
-
-.demo__action--pay {
-  border-color: var(--orange);
-  color: var(--ink);
-  background: var(--orange);
 }
 
 button:disabled {

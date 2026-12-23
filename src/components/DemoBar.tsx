@@ -19,7 +19,7 @@ interface Props {
 }
 
 /**
- * Служебная панель: заменяет сотрудников компании и банк.
+ * Служебная панель: запускает имитацию работы сотрудников.
  * В настоящем кабинете её не будет.
  */
 export function DemoBar({ order, connection, busy, onCommand }: Props) {
@@ -37,6 +37,9 @@ export function DemoBar({ order, connection, busy, onCommand }: Props) {
             disabled={busy}
             onClick={() => onCommand({ type: 'start' })}
           >
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+              <path d="M2 1v10l9-5z" fill="currentColor" />
+            </svg>
             {history.length > 0 ? 'Запустить сначала' : 'Запустить заявку'}
           </button>
           {moves && history.length > 0 && (
@@ -47,16 +50,6 @@ export function DemoBar({ order, connection, busy, onCommand }: Props) {
               onClick={() => onCommand({ type: running ? 'pause' : 'resume' })}
             >
               {running ? 'Пауза' : 'Продолжить'}
-            </button>
-          )}
-          {stage === 'confirmed' && (
-            <button
-              type="button"
-              className="demo__action demo__action--pay"
-              disabled={busy}
-              onClick={() => onCommand({ type: 'pay' })}
-            >
-              Имитировать оплату
             </button>
           )}
           <span className="demo__hint">{hint(order)}</span>
@@ -100,8 +93,8 @@ export function DemoBar({ order, connection, busy, onCommand }: Props) {
 
 function hint({ stage, running, history }: OrderView): string {
   if (stage === 'approval') return 'Ждём решения покупателя: кнопки ниже';
-  if (stage === 'confirmed') return 'Ждём оплату';
+  if (stage === 'confirmed') return 'Ждём оплату: кнопка ниже';
   if (stage === 'shipped') return 'Путь заявки пройден';
   if (running) return 'Заявка движется';
-  return history.length > 0 ? 'Остановлено' : 'Пройдёт весь путь, время ускорено';
+  return history.length > 0 ? 'Остановлено' : 'Сейчас заявка стоит на месте. Нажмите, и она пройдёт весь путь';
 }

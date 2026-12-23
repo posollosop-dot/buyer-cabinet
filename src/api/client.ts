@@ -61,7 +61,7 @@ export const API_URL: string | null = (() => {
 })();
 
 export async function connectToServer(apiUrl: string, orderNumber: string) {
-  const request = async (path: string, token: string | null, body?: unknown, timeoutMs = 8000) => {
+  const request = async (path: string, token: string | null, body?: unknown, timeoutMs = 4000) => {
     const response = await fetch(`${apiUrl}/api${path}`, {
       method: body === undefined ? 'GET' : 'POST',
       headers: {
@@ -88,7 +88,7 @@ export async function connectToServer(apiUrl: string, orderNumber: string) {
     order = await request(path, token).then((data) => data.order, () => null);
   }
   if (!order) {
-    const session = await request('/sessions', null, {});
+    const session = await request('/sessions', null, {}, 10_000);
     token = session.token as string;
     order = session.order as OrderView;
     sessionStorage.setItem(TOKEN_KEY, token);

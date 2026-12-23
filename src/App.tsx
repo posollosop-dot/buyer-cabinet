@@ -42,6 +42,9 @@ export function App() {
         notice={notice}
         onConfirm={() => decide('confirm')}
         onKeepWaiting={() => decide('keep_waiting')}
+        onPay={async () => {
+          if (await send({ type: 'pay' })) statusRef.current?.focus();
+        }}
       />
       <main className="page">
         <div className="money">
