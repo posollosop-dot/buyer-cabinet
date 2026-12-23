@@ -12,14 +12,18 @@ interface Props {
   stage: Stage;
   items: OrderItem[];
   summary: OrderSummary;
+  shippedIds: number[];
+  /** Подсвечивать строки, которые меняются на глазах. */
+  isLive: boolean;
 }
 
 /*
  * Явные role нужны из-за телефона: там строки превращаются в блоки через CSS,
  * и без role браузер перестаёт считать разметку таблицей.
  */
-export function ItemsTable({ stage, items, summary }: Props) {
-  const hasOffers = summary.pricedCount > 0;
+export function ItemsTable({ stage, items, summary, shippedIds, isLive }: Props) {
+  const hasOffers = stage !== 'received';
+  const tableClass = [!hasOffers && 'is-request-only', isLive && 'is-live'].filter(Boolean).join(' ');
 
   return (
     <section className="items" aria-labelledby="items-title">
@@ -33,7 +37,7 @@ export function ItemsTable({ stage, items, summary }: Props) {
         )}
       </div>
 
-      <table role="table" className={hasOffers ? undefined : 'is-request-only'}>
+      <table role="table" className={tableClass || undefined}>
         <thead role="rowgroup">
           <tr role="row">
             <th role="columnheader" scope="col">№</th>
@@ -51,10 +55,17 @@ export function ItemsTable({ stage, items, summary }: Props) {
         </thead>
         <tbody role="rowgroup">
           {items.map((item) => (
-            <ItemRow key={item.id} item={item} stage={stage} hasOffers={hasOffers} />
+            <ItemRow
+              // Новый ключ пересоздаёт строку, и подсветка изменения проигрывается заново.
+              key={`${item.id}-${item.status}-${shippedIds.includes(item.id)}`}
+              item={item}
+              stage={stage}
+              hasOffers={hasOffers}
+              isShipped={shippedIds.includes(item.id)}
+            />
           ))}
         </tbody>
-        {hasOffers && (
+        {summary.pricedCount > 0 && (
           <tfoot role="rowgroup">
             <tr role="row">
               <td role="cell" className="foot-label" colSpan={5}>
@@ -79,9 +90,10 @@ interface RowProps {
   item: OrderItem;
   stage: Stage;
   hasOffers: boolean;
+  isShipped: boolean;
 }
 
-function ItemRow({ item, stage, hasOffers }: RowProps) {
+function ItemRow({ item, stage, hasOffers, isShipped }: RowProps) {
   const requested = (
     <>
       <td role="cell" className="cell-id">{item.id}</td>
@@ -121,7 +133,7 @@ function ItemRow({ item, stage, hasOffers }: RowProps) {
   }
 
   return (
-    <tr role="row">
+    <tr role="row" className="row-matched">
       {requested}
       <td role="cell" className="cell-supplier" data-label="Мы подобрали">
         {formatProductName(item.supplierName)}
@@ -135,7 +147,7 @@ function ItemRow({ item, stage, hasOffers }: RowProps) {
         {formatMoney(item.lineTotalKopecks)}
       </td>
       <td role="cell" className="cell-eta" data-label="Отгрузка">
-        {stage === 'shipped'
+        {isShipped
           ? 'Отгружено'
           : item.shippingEta
             ? formatEta(item.shippingEta)

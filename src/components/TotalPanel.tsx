@@ -8,7 +8,7 @@ interface Props {
 }
 
 export function TotalPanel({ stage, summary }: Props) {
-  const { pricedCount, totalCount, pricedTotalKopecks, pending, etaGroups } = summary;
+  const { pricedCount, totalCount, pricedTotalKopecks, pending, shippedCount, etaGroups } = summary;
 
   if (pricedCount === 0) {
     return (
@@ -34,7 +34,13 @@ export function TotalPanel({ stage, summary }: Props) {
       {!isFinal && (
         <>
           <ul className="total__pending">
-            {pending.map((item) => (
+            {pending.length > 2 && (
+              <li>
+                <span>Ещё {countPositions(pending.length)}</span>
+                <span>цены пока неизвестны</span>
+              </li>
+            )}
+            {pending.length <= 2 && pending.map((item) => (
               <li key={item.id}>
                 <span>
                   {item.clientName}, {formatQuantity(item.quantity, item.unit)}
@@ -53,11 +59,17 @@ export function TotalPanel({ stage, summary }: Props) {
 
       {stage === 'shipped' && <p>Все товары из этой суммы уже отгружены.</p>}
 
-      {etaGroups.length > 0 && stage !== 'shipped' && (
+      {etaGroups.length > 0 && (
         <dl className="total__eta">
+          {shippedCount > 0 && (
+            <div>
+              <dt>Отгружено: {countPositions(shippedCount)}</dt>
+              <dd>уже в пути</dd>
+            </div>
+          )}
           {etaGroups.map(({ eta, count }) => (
             <div key={eta}>
-              <dt>Отгрузим {countPositions(count)}</dt>
+              <dt>К отгрузке: {countPositions(count)}</dt>
               <dd>{formatEta(eta)}</dd>
             </div>
           ))}

@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: buyer-cabinet-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm test && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      # Сайт на этом же адресе обращается к API без указания домена.
+      - key: VITE_API_URL
+        value: /
+      # Кому ещё можно обращаться к API из браузера.
+      - key: ALLOWED_ORIGINS
+        value: https://posollosop-dot.github.io

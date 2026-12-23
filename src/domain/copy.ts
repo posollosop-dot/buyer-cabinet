@@ -29,8 +29,15 @@ export function nameItems(items: OrderItem[]): string {
   return items.length === 1 ? `«${items[0].clientName}»` : countPositions(items.length);
 }
 
-export function stageCopy(stage: Stage, summary: OrderSummary, keepWaiting: boolean): StageCopy {
-  const { totalCount, pricedCount, pricedTotalKopecks, pending } = summary;
+interface CopyContext {
+  stage: Stage;
+  summary: OrderSummary;
+  keepWaiting: boolean;
+  hasInvoice: boolean;
+}
+
+export function stageCopy({ stage, summary, keepWaiting, hasInvoice }: CopyContext): StageCopy {
+  const { totalCount, pricedCount, pricedTotalKopecks, pending, shippedCount } = summary;
   const total = formatMoney(pricedTotalKopecks);
   const missing = nameItems(pending);
 
@@ -48,12 +55,19 @@ export function stageCopy(stage: Stage, summary: OrderSummary, keepWaiting: bool
       return {
         now: keepWaiting
           ? `Продолжаем искать ${missing}, как вы попросили. Остальные ${countPositions(pricedCount)} уже подобраны.`
-          : `Подобрали ${pricedCount} из ${countPositions(totalCount)}. Ещё ищем ${missing}.`,
+          : pricedCount === 0
+            ? `Начали искать товары у поставщиков. В заявке ${countPositions(totalCount)}.`
+            : `Подобрали ${pricedCount} из ${countPositions(totalCount)}. Ещё ищем ${missing}.`,
         action: 'Ничего не требуется',
-        actionText: 'Можно посмотреть, что мы уже подобрали.',
+        actionText:
+          pricedCount === 0
+            ? 'Подобранные товары будут появляться в таблице ниже.'
+            : 'Можно посмотреть, что мы уже подобрали.',
         next: 'Попросим вас подтвердить состав заказа и сумму.',
-        payment: 'Не оплачен',
-        paymentText: 'Оплачивать пока рано: состав заказа ещё может измениться.',
+        payment: hasInvoice ? 'Не оплачен' : 'Счёта пока нет',
+        paymentText: hasInvoice
+          ? 'Оплачивать пока рано: состав заказа ещё может измениться.'
+          : 'Он появится, когда мы проверим весь список.',
       };
     case 'approval':
       return {
@@ -83,7 +97,10 @@ export function stageCopy(stage: Stage, summary: OrderSummary, keepWaiting: bool
       };
     case 'shipping':
       return {
-        now: `Оплата ${total} получена. Собираем ${countPositions(pricedCount)}.`,
+        now:
+          shippedCount > 0
+            ? `Отгрузили ${shippedCount} из ${countPositions(pricedCount)}. Собираем остальное.`
+            : `Оплата ${total} получена. Собираем ${countPositions(pricedCount)}.`,
         action: 'Ничего не требуется',
         actionText: 'Срок отгрузки указан у каждой позиции.',
         next: 'Отгрузим товары и обновим статус на этой странице.',

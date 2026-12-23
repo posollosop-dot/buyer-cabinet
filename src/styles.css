@@ -153,15 +153,77 @@ select {
 }
 
 .demo__inner {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  display: grid;
+  gap: 4px;
   padding-block: 8px;
+}
+
+.demo__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.demo__play,
+.demo__action {
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1px solid #0f5b55;
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.demo__play {
+  color: #fff;
+  background: #0f5b55;
+}
+
+.demo__action {
+  color: #0f4b47;
+  background: #fff;
+}
+
+.demo__action--pay {
+  border-color: var(--orange);
+  color: var(--ink);
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.demo__connection {
+  margin-left: auto;
+  color: #42524e;
+}
+
+.demo__connection::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #7b8b87;
+}
+
+.demo__connection--server::before {
+  background: #12805f;
+}
+
+.demo__connection--connecting::before,
+.demo__connection--ready::before,
+.demo__connection--lost::before {
+  background: #d1631c;
 }
 
 .demo__label {
   flex: none;
-  color: var(--muted);
+  color: #42524e;
 }
 
 .demo__buttons {
@@ -286,6 +348,12 @@ select {
   border-color: #fff;
   color: var(--ink);
   background: #fff;
+}
+
+.action__notice {
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--orange-ink);
 }
 
 .action--needed .action__label {
@@ -507,6 +575,7 @@ select {
 }
 
 .items__head h2,
+.history h2,
 .payer h2 {
   font-size: 1.5rem;
 }
@@ -624,7 +693,61 @@ select {
   width: auto;
 }
 
-/* Реквизиты */
+/* Подсветка строки, которая изменилась во время показа */
+
+.is-live .row-matched td {
+  animation: row-changed 1.6s ease-out;
+}
+
+@keyframes row-changed {
+  from {
+    background-color: #c9eadf;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-live .row-matched td {
+    animation: none;
+  }
+}
+
+/* История и реквизиты */
+
+.history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px 48px;
+}
+
+.history li {
+  display: flex;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.history time {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.history li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: #0f5b55;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 
 .payer {
   display: grid;
@@ -667,6 +790,7 @@ select {
 
   .status__main,
   .money,
+  .history,
   .payer {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -795,6 +919,19 @@ select {
 }
 
 @media (max-width: 720px) {
+  .demo__play,
+  .demo__action {
+    flex: 1;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  .demo__hint,
+  .demo__connection {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
   .stepper {
     grid-template-columns: minmax(0, 1fr);
     margin-top: 32px;

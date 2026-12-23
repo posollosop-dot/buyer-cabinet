@@ -1,63 +1,62 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import source from './data/order.json';
 import { DemoBar } from './components/DemoBar';
+import { History } from './components/History';
 import { InvoicePanel } from './components/InvoicePanel';
 import { ItemsTable } from './components/ItemsTable';
 import { PayerDetails } from './components/PayerDetails';
 import { StatusHeader } from './components/StatusHeader';
 import { TotalPanel } from './components/TotalPanel';
 import { STAGE_TITLE, stageCopy } from './domain/copy';
+import type { Decision } from './domain/engine';
 import { summarize, type Order } from './domain/order';
-import { canMove, orderAtStage, type Stage } from './domain/stage';
-import { useDemoStage } from './useDemoStage';
-
-const order = source as Order;
+import { useOrder } from './useOrder';
 
 export function App() {
-  const [stage, setStage] = useDemoStage();
-  const [keepWaiting, setKeepWaiting] = useState(false);
+  const { order, connection, busy, notice, send } = useOrder(source as Order);
   const statusRef = useRef<HTMLHeadingElement>(null);
 
-  const view = orderAtStage(order, stage);
-  const summary = summarize(view.items);
-  const copy = stageCopy(stage, summary, keepWaiting);
+  const { stage, keepWaiting, shippedIds, running } = order;
+  const summary = summarize(order.items, shippedIds);
+  const copy = stageCopy({ stage, summary, keepWaiting, hasInvoice: order.invoice !== null });
 
   useEffect(() => {
     document.title = `${STAGE_TITLE[stage]} — заявка № ${order.number}`;
-  }, [stage]);
+  }, [stage, order.number]);
 
-  const showStage = (next: Stage) => {
-    setKeepWaiting(false);
-    setStage(next);
-  };
-
-  /** Решение покупателя, в отличие от демо-панели, подчиняется правилам переходов. */
-  const decide = (next: Stage) => {
-    if (!canMove(stage, next)) return;
-    setKeepWaiting(next === 'matching');
-    setStage(next);
+  const decide = async (decision: Decision) => {
+    const accepted = await send({ type: decision, version: order.version });
     // Нажатая кнопка исчезает, поэтому фокус переносим на новый статус.
-    statusRef.current?.focus();
+    if (accepted) statusRef.current?.focus();
   };
 
   return (
     <>
-      <DemoBar stage={stage} onChange={showStage} />
+      <DemoBar order={order} connection={connection} busy={busy} onCommand={send} />
       <StatusHeader
-        order={view}
+        order={order}
         summary={summary}
         copy={copy}
         statusRef={statusRef}
-        onConfirm={() => decide('confirmed')}
-        onKeepWaiting={() => decide('matching')}
+        busy={busy}
+        notice={notice}
+        onConfirm={() => decide('confirm')}
+        onKeepWaiting={() => decide('keep_waiting')}
       />
       <main className="page">
         <div className="money">
           <TotalPanel stage={stage} summary={summary} />
-          <InvoicePanel order={view} summary={summary} copy={copy} />
+          <InvoicePanel order={order} summary={summary} copy={copy} />
         </div>
-        <ItemsTable stage={stage} items={view.items} summary={summary} />
-        <PayerDetails payer={view.payer} invoice={view.invoice} />
+        <ItemsTable
+          stage={stage}
+          items={order.items}
+          summary={summary}
+          shippedIds={shippedIds}
+          isLive={running}
+        />
+        <History entries={order.history} />
+        <PayerDetails payer={order.payer} invoice={order.invoice} />
       </main>
     </>
   );

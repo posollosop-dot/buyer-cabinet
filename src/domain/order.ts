@@ -79,13 +79,16 @@ export interface OrderSummary {
   pricedTotalKopecks: number;
   pending: OrderItem[];
   excluded: OrderItem[];
+  shippedCount: number;
+  /** Сроки по товарам, которые ещё не отгружены. */
   etaGroups: EtaGroup[];
 }
 
-export function summarize(items: OrderItem[]): OrderSummary {
+export function summarize(items: OrderItem[], shippedIds: number[] = []): OrderSummary {
   const priced = items.filter(isPriced);
+  const waiting = priced.filter((item) => !shippedIds.includes(item.id));
   const etaCounts = new Map<string, number>();
-  for (const { shippingEta } of priced) {
+  for (const { shippingEta } of waiting) {
     if (shippingEta) etaCounts.set(shippingEta, (etaCounts.get(shippingEta) ?? 0) + 1);
   }
 
@@ -95,6 +98,7 @@ export function summarize(items: OrderItem[]): OrderSummary {
     pricedTotalKopecks: priced.reduce((sum, item) => sum + item.lineTotalKopecks, 0),
     pending: items.filter((item) => item.status === 'pending'),
     excluded: items.filter((item) => item.status === 'excluded'),
+    shippedCount: priced.length - waiting.length,
     etaGroups: [...etaCounts].map(([eta, count]) => ({ eta, count })),
   };
 }

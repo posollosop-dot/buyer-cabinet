@@ -1,8 +1,8 @@
 import type { RefObject } from 'react';
 import { STAGE_TITLE, type StageCopy } from '../domain/copy';
+import type { OrderView } from '../domain/engine';
 import { countPositions, formatMoney } from '../domain/format';
 import type { OrderSummary } from '../domain/order';
-import type { OrderView } from '../domain/stage';
 import { InvoiceDownload } from './InvoiceDownload';
 import { Stepper } from './Stepper';
 
@@ -11,6 +11,8 @@ interface Props {
   summary: OrderSummary;
   copy: StageCopy;
   statusRef: RefObject<HTMLHeadingElement | null>;
+  busy: boolean;
+  notice: string | null;
   onConfirm: () => void;
   onKeepWaiting: () => void;
 }
@@ -21,6 +23,8 @@ export function StatusHeader({
   summary,
   copy,
   statusRef,
+  busy,
+  notice,
   onConfirm,
   onKeepWaiting,
 }: Props) {
@@ -35,6 +39,8 @@ export function StatusHeader({
           <span>{order.payer.name}</span>
         </div>
 
+        <p className="visually-hidden" role="status">Статус заявки: {STAGE_TITLE[stage]}</p>
+
         <div className="status__main">
           <div className="status__now">
             <h2 ref={statusRef} tabIndex={-1}>
@@ -47,14 +53,15 @@ export function StatusHeader({
             <p className="action__label">Что нужно от вас</p>
             <p className="action__title">{copy.action}</p>
             <p>{copy.actionText}</p>
+            {notice && <p className="action__notice" role="alert">{notice}</p>}
             {stage === 'approval' && (
               <div className="action__buttons">
-                <button type="button" className="button button--accent" onClick={onConfirm}>
+                <button type="button" className="button button--accent" disabled={busy} onClick={onConfirm}>
                   Оформить {countPositions(summary.pricedCount)} на{' '}
                   {formatMoney(summary.pricedTotalKopecks)}
                 </button>
                 {summary.pending.length > 0 && (
-                  <button type="button" className="button button--secondary" onClick={onKeepWaiting}>
+                  <button type="button" className="button button--secondary" disabled={busy} onClick={onKeepWaiting}>
                     Подождать, пока найдёте
                   </button>
                 )}

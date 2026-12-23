@@ -1,5 +1,3 @@
-import type { Order, OrderItem, PaymentStatus } from './order';
-
 /**
  * Этап обработки. Оплата сюда не входит: это отдельное поле paymentStatus.
  * Две оси связаны в одном месте: отгрузка начинается только после оплаты.
@@ -62,49 +60,4 @@ export function stepState(stage: Stage, stepIndex: number): StepState {
   const current = CURRENT_STEP[stage];
   if (stepIndex < current) return 'done';
   return stepIndex === current ? 'current' : 'upcoming';
-}
-
-export interface OrderView extends Order {
-  stage: Stage;
-}
-
-/**
- * Показывает исходную заявку на выбранном этапе.
- * Меняются только статусы: цены, количества и сумма всегда из order.json,
- * поэтому итог на экране совпадает с приложенным PDF-счётом.
- */
-export function orderAtStage(order: Order, stage: Stage): OrderView {
-  if (stage === 'received') {
-    return {
-      ...order,
-      stage,
-      processedCount: 0,
-      totalKopecks: 0,
-      invoice: null,
-      items: order.items.map(withoutOffer),
-    };
-  }
-  if (stage === 'matching' || stage === 'approval') return { ...order, stage };
-
-  const paymentStatus: PaymentStatus = stage === 'confirmed' ? 'unpaid' : 'paid';
-  return {
-    ...order,
-    stage,
-    paymentStatus,
-    items: order.items.map((item) =>
-      item.status === 'pending' ? { ...item, status: 'excluded' } : item,
-    ),
-  };
-}
-
-function withoutOffer(item: OrderItem): OrderItem {
-  return {
-    ...item,
-    supplierName: null,
-    supplierSku: null,
-    unitPriceKopecks: null,
-    lineTotalKopecks: null,
-    shippingEta: null,
-    status: 'pending',
-  };
 }

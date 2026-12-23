@@ -1,7 +1,7 @@
 import { nameItems, type StageCopy } from '../domain/copy';
 import { countPositions, formatMoney } from '../domain/format';
 import type { OrderSummary } from '../domain/order';
-import type { OrderView } from '../domain/stage';
+import type { OrderView } from '../domain/engine';
 import { InvoiceDownload } from './InvoiceDownload';
 
 interface Props {

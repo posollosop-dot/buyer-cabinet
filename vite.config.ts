@@ -7,6 +7,11 @@ export default defineConfig({
   // и в подпапке GitHub Pages (/имя-репозитория/).
   base: './',
   // Нужны только для просмотра dev- и preview-сервера через прокси.
-  server: { host: '0.0.0.0', allowedHosts: true },
+  server: {
+    host: '0.0.0.0',
+    allowedHosts: true,
+    // В разработке API запущен отдельно: npm run server.
+    proxy: { '/api': 'http://localhost:8787' },
+  },
   preview: { host: '0.0.0.0', allowedHosts: true },
 });
