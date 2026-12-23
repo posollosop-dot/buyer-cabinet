@@ -2,8 +2,9 @@
 
 Фронтенд-прототип страницы заявки. Покупатель видит, что происходит с заказом, какие товары подобраны, сколько они стоят, что от него требуется, и скачивает PDF-счёт.
 
-* **Демо:** *https://posollosop-dot.github.io/buyer-cabinet/*
-**Код:**  *https://github.com/posollosop-dot/buyer-cabinet*
+**- Демо: https://posollosop-dot.github.io/buyer-cabinet/**
+
+**- Код: https://github.com/posollosop-dot/buyer-cabinet**
 
 Все реквизиты и документы учебные. Счёт не предназначен для оплаты.
 
@@ -48,7 +49,7 @@ git commit -m "Кабинет покупателя: прототип"
 gh repo create buyer-cabinet --public --source=. --push
 
 # включить Pages с публикацией через Actions и запустить её
-gh api -X POST "repos/{owner}/{repo}/pages" -f build\_type=workflow
+gh api -X POST "repos/{owner}/{repo}/pages" -f build\\\_type=workflow
 gh workflow run deploy.yml
 gh run watch
 ```
@@ -136,11 +137,11 @@ src/useDemoStage.ts                 этап в адресной строке
 Не реализован, это предложение.
 
 * **Стек:** Node.js с TypeScript (общие типы с фронтендом), PostgreSQL, S3-совместимое хранилище для PDF.
-* **Данные:** `organizations`, `users`, `orders`, `order\_items` (что просил клиент), `offers` (предложение поставщика, цена, срок), `invoices` (версия и состав), `payments`, `order\_events` (история переходов). Запрос клиента и предложение лежат отдельно, поэтому замена товара не затирает исходную заявку.
+* **Данные:** `organizations`, `users`, `orders`, `order\\\_items` (что просил клиент), `offers` (предложение поставщика, цена, срок), `invoices` (версия и состав), `payments`, `order\\\_events` (история переходов). Запрос клиента и предложение лежат отдельно, поэтому замена товара не затирает исходную заявку.
 * **API:**
 
   * `GET /orders/:number` — заявка в формате, близком к `order.json`, плюс поле `stage`;
-  * `POST /orders/:number/decision` — `confirm` или `keep\_waiting`. Сервер проверяет переход и версию заявки, чтобы покупатель не подтвердил устаревший состав;
+  * `POST /orders/:number/decision` — `confirm` или `keep\\\_waiting`. Сервер проверяет переход и версию заявки, чтобы покупатель не подтвердил устаревший состав;
   * `GET /orders/:number/invoice` — проверяет права и отдаёт короткоживущую ссылку на файл.
 * **Права:** покупатель видит заявки только своей организации. На чужую заявку сервер отвечает 404, чтобы не раскрывать, что такой номер существует.
 * **Счета:** каждый счёт — неизменяемая версия. Изменился состав — создаётся новая, старая помечается заменённой.
